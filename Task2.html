@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Stopwatch</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+    body {
+      margin: 0;
+      height: 100vh;
+      background: radial-gradient(circle at top, #1a2a6c, #b21f1f, #fdbb2d);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      color: #1cdd50;
+      overflow: hidden;
+    }
+    .stopwatch {
+      position: relative;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 25px;
+      padding: 40px 50px;
+      text-align: center;
+      box-shadow: 0 8px 40px rgba(0, 0, 0, 0.3);
+      backdrop-filter: blur(15px);
+      width: 400px;
+      transition: 0.4s;
+    }
+    .circle {
+      position: relative;
+      width: 180px;
+      height: 180px;
+      margin: 0 auto 20px;
+    }
+    .circle svg {
+      transform: rotate(-90deg);
+    }
+    circle {
+      fill: none;
+      stroke-width: 8;
+      stroke-linecap: round;
+    }
+    .circle-bg {
+      stroke: rgba(255, 255, 255, 0.15);
+    }
+    .circle-progress {
+      stroke: #00ffcc;
+      stroke-dasharray: 565;
+      stroke-dashoffset: 565;
+      transition: stroke-dashoffset 0.1s linear;
+      filter: drop-shadow(0 0 10px #00ffcc);
+    }
+    .time {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 2rem;
+      font-weight: 600;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(0, 255, 204, 0.8);
+    }
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 10px;
+    }
+    button {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 55px;
+      height: 55px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1.3rem;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: all 0.3s ease;
+    }
+    button:hover {
+      background: #00ffcc;
+      color: #000;
+      transform: scale(1.1);
+      box-shadow: 0 0 15px #00ffcc;
+    }
+    .laps {
+      margin-top: 25px;
+      max-height: 180px;
+      overflow-y: auto;
+      text-align: left;
+      scrollbar-width: thin;
+      scrollbar-color: #00ffcc transparent;
+    }
+    .lap {
+      background: rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h2 {
+      margin-bottom: 5px;
+      font-size: 1.2rem;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+  <div class="stopwatch">
+    <h2>⏱Stopwatch</h2>
+    <div class="circle">
+      <svg width="180" height="180">
+        <circle class="circle-bg" cx="90" cy="90" r="85"></circle>
+        <circle class="circle-progress" cx="90" cy="90" r="86"></circle>
+      </svg>
+      <div class="time" id="display">00:00:00.00</div>
+    </div>
+    <div class="controls">
+      <button id="startBtn">▶️</button>
+      <button id="lapBtn" disabled>⏺</button>
+      <button id="resetBtn">🔁</button>
+    </div>
+    <div class="laps" id="laps"></div>
+  </div>
+  <script>
+    let startTime = 0;
+    let elapsedTime = 0;
+    let timerInterval;
+    let running = false;
+
+    const display = document.getElementById("display");
+    const startBtn = document.getElementById("startBtn");
+    const lapBtn = document.getElementById("lapBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const lapsContainer = document.getElementById("laps");
+    const circleProgress = document.querySelector(".circle-progress");
+
+    function timeToString(time) {
+      let diffInHrs = time / 3600000;
+      let hh = Math.floor(diffInHrs);
+      let diffInMin = (diffInHrs - hh) * 60;
+      let mm = Math.floor(diffInMin);
+      let diffInSec = (diffInMin - mm) * 60;
+      let ss = Math.floor(diffInSec);
+      let diffInMs = (diffInSec - ss) * 100;
+      let ms = Math.floor(diffInMs);
+
+      let formattedHH = hh.toString().padStart(2, "0");
+      let formattedMM = mm.toString().padStart(2, "0");
+      let formattedSS = ss.toString().padStart(2, "0");
+      let formattedMS = ms.toString().padStart(2, "0");
+
+      return `${formattedHH}:${formattedMM}:${formattedSS}.${formattedMS}`;
+    }
+    function print(txt) {
+      display.innerHTML = txt;
+    }
+    function updateProgress() {
+      const progress = (elapsedTime % 60000) / 60000;
+      circleProgress.style.strokeDashoffset = 565 - 565 * progress;
+    }
+    function start() {
+      if (!running) {
+        running = true;
+        startTime = Date.now() - elapsedTime;
+        timerInterval = setInterval(() => {
+          elapsedTime = Date.now() - startTime;
+          print(timeToString(elapsedTime));
+          updateProgress();
+        }, 10);
+        startBtn.textContent = "⏸";
+        lapBtn.disabled = false;
+      } else {
+        running = false;
+        clearInterval(timerInterval);
+        startBtn.textContent = "▶️";
+      }
+    }
+    function reset() {
+      clearInterval(timerInterval);
+      elapsedTime = 0;
+      running = false;
+      print("00:00:00.00");
+      startBtn.textContent = "▶️";
+      lapBtn.disabled = true;
+      lapsContainer.innerHTML = "";
+      circleProgress.style.strokeDashoffset = 565;
+    }
+    function lap() {
+      if (!running) return;
+      const lapTime = timeToString(elapsedTime);
+      const lapDiv = document.createElement("div");
+      lapDiv.classList.add("lap");
+      lapDiv.innerHTML = `
+        <span>Lap ${lapsContainer.children.length + 1}</span>
+        <span>${lapTime}</span>
+      `;
+      lapsContainer.prepend(lapDiv);
+    }
+    startBtn.addEventListener("click", start);
+    resetBtn.addEventListener("click", reset);
+    lapBtn.addEventListener("click", lap);
+  </script>
+</body>
+</html>

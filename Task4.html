@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart To-Do App</title>
+  <style>
+    * {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+body {
+  font-family: "Segoe UI", sans-serif;
+  background: #03c8ff;
+  color: #333;
+}
+.app-container {
+  max-width: 1000px;
+  margin: 40px auto;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+}
+header {
+  background: #4a90e2;
+  color: white;
+  padding: 20px;
+  text-align: center;
+}
+.new-list {
+  display: flex;
+  justify-content: center;
+  margin-top: 10px;
+  font-style: italic;
+}
+.new-list input {
+  width: 60%;
+  padding: 10px;
+  border: none;
+  border-radius: 8px 0 0 8px;
+}
+.new-list button {
+  padding: 10px 20px;
+  border: none;
+  background: #357abd;
+  color: white;
+  border-radius: 0 8px 8px 0;
+  cursor: pointer;
+}
+main {
+  display: flex;
+  min-height: 500px;
+}
+aside {
+  width: 30%;
+  background: #f0f4fa;
+  padding: 20px;
+  border-right: 1px solid #ddd;
+}
+aside ul {
+  list-style: none;
+  margin-top: 10px;
+}
+aside li {
+  padding: 10px;
+  background: white;
+  border-radius: 8px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+aside li.active {
+  background: #d8e7fa;
+  font-weight: bold;
+}
+.task-section {
+  flex: 1;
+  padding: 20px;
+}
+.new-task {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.new-task input[type="text"] {
+  flex: 2;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+.new-task input[type="datetime-local"] {
+  flex: 1.2;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+.new-task button {
+  background: #4a90e2;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+ul#tasks {
+  list-style: none;
+}
+.task {
+  background: #f8faff;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 10px;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.task.completed {
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.task .info {
+  flex: 1;
+}
+.task small {
+  color: #666;
+  font-size: 0.8em;
+}
+.task button {
+  margin-left: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  color: #4a90e2;
+  font-size: 1em;
+}
+.head{
+  font-style: italic;
+}
+.input{
+  font-style: italic;
+}
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1 class="head">📝 Smart To-Do App</h1>
+      <div class="new-list">
+        <input type="text" id="listInput" placeholder="New list name..." class="input"/>
+        <button id="addListBtn">Add List</button>
+      </div>
+    </header>
+    <main>
+      <aside id="listsContainer">
+        <h2 class="head">Your Lists</h2>
+        <ul id="lists"></ul>
+      </aside>
+      <section class="task-section">
+        <h2 id="listTitle">Select a List</h2>
+        <div class="new-task">
+          <input type="text" id="taskInput" placeholder="New task..." class="input"/>
+          <input type="datetime-local" id="dueDateInput" />
+          <button id="addTaskBtn">Add Task</button>
+        </div>
+        <ul id="tasks"></ul>
+      </section>
+    </main>
+  </div>
+  <script>
+    const addListBtn = document.getElementById("addListBtn");
+const listInput = document.getElementById("listInput");
+const listsContainer = document.getElementById("lists");
+const addTaskBtn = document.getElementById("addTaskBtn");
+const taskInput = document.getElementById("taskInput");
+const dueDateInput = document.getElementById("dueDateInput");
+const tasksContainer = document.getElementById("tasks");
+const listTitle = document.getElementById("listTitle");
+
+let data = JSON.parse(localStorage.getItem("todoData")) || { lists: {}, currentList: null };
+
+function saveData() {
+  localStorage.setItem("todoData", JSON.stringify(data));
+}
+
+function renderLists() {
+  listsContainer.innerHTML = "";
+  Object.keys(data.lists).forEach((listName) => {
+    const li = document.createElement("li");
+    li.textContent = listName;
+    if (listName === data.currentList) li.classList.add("active");
+    li.onclick = () => {
+      data.currentList = listName;
+      saveData();
+      renderLists();
+      renderTasks();
+    };
+    listsContainer.appendChild(li);
+  });
+}
+
+function renderTasks() {
+  tasksContainer.innerHTML = "";
+  if (!data.currentList) {
+    listTitle.textContent = "Select a List";
+    return;
+  }
+
+  listTitle.textContent = data.currentList;
+  const tasks = data.lists[data.currentList];
+  tasks.forEach((task, index) => {
+    const li = document.createElement("li");
+    li.className = "task" + (task.completed ? " completed" : "");
+
+    li.innerHTML = `
+      <div class="info">
+        <strong>${task.text}</strong><br>
+        <small>Due: ${task.dueDate ? new Date(task.dueDate).toLocaleString() : "No due date"}</small>
+      </div>
+      <div class="actions">
+        <button onclick="toggleComplete(${index})">${task.completed ? "⟳" : "✓"}</button>
+        <button onclick="editTask(${index})">✎</button>
+        <button onclick="deleteTask(${index})">🗑️</button>
+      </div>
+    `;
+    tasksContainer.appendChild(li);
+  });
+}
+
+function toggleComplete(index) {
+  const tasks = data.lists[data.currentList];
+  tasks[index].completed = !tasks[index].completed;
+  saveData();
+  renderTasks();
+}
+
+function editTask(index) {
+  const task = data.lists[data.currentList][index];
+  const newText = prompt("Edit task:", task.text);
+  if (newText !== null && newText.trim() !== "") {
+    task.text = newText.trim();
+    saveData();
+    renderTasks();
+  }
+}
+
+function deleteTask(index) {
+  data.lists[data.currentList].splice(index, 1);
+  saveData();
+  renderTasks();
+}
+
+addListBtn.onclick = () => {
+  const listName = listInput.value.trim();
+  if (listName && !data.lists[listName]) {
+    data.lists[listName] = [];
+    data.currentList = listName;
+    listInput.value = "";
+    saveData();
+    renderLists();
+    renderTasks();
+  }
+};
+addTaskBtn.onclick = () => {
+  if (!data.currentList) return alert("Please select a list first!");
+  const text = taskInput.value.trim();
+  if (!text) return;
+  const dueDate = dueDateInput.value;
+  data.lists[data.currentList].push({ text, dueDate, completed: false });
+  taskInput.value = "";
+  dueDateInput.value = "";
+  saveData();
+  renderTasks();
+};
+renderLists();
+renderTasks();
+  </script>
+</body>
+</html>

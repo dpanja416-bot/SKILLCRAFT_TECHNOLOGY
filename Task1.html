@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Creative Interactive Navigation Menu</title>
+  <style>
+    :root{
+      --accent1: #ff6b6b;
+      --accent2: #feca57;
+      --accent3: #48dbfb;
+      --accent4: #1dd1a1;
+      --text: #1f2937;
+      --bg: #f9fafb;
+      --shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+
+    *{box-sizing:border-box;margin:0;padding:0;font-family:'Poppins',sans-serif;}
+    body{
+      background: var(--bg);
+      color: var(--text);
+      overflow-x:hidden;
+      scroll-behavior:smooth;
+    }
+
+    /* Navigation */
+    header{
+      position:fixed;
+      top:0;
+      left:0;
+      width:100%;
+      z-index:9999;
+      background:rgba(255,255,255,0.6);
+      backdrop-filter:blur(12px);
+      transition:all 0.4s ease;
+      box-shadow:none;
+    }
+    header.scrolled{
+      background:linear-gradient(90deg,var(--accent1),var(--accent3));
+      box-shadow:var(--shadow);
+    }
+
+    nav{
+      max-width:1200px;
+      margin:auto;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      padding:1rem 2rem;
+    }
+
+    .logo{
+      font-size:1.6rem;
+      font-weight:700;
+      background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      letter-spacing:1px;
+    }
+
+    .menu{
+      display:flex;
+      gap:1.5rem;
+    }
+    .menu a{
+      text-decoration:none;
+      font-weight:600;
+      color:var(--text);
+      position:relative;
+      transition:all 0.3s ease;
+    }
+
+    .menu a::before{
+      content:'';
+      position:absolute;
+      bottom:-6px;
+      left:0;
+      width:0%;
+      height:3px;
+      background:linear-gradient(90deg,var(--accent2),var(--accent3));
+      border-radius:5px;
+      transition:width 0.3s ease;
+    }
+
+    .menu a:hover{
+      color:var(--accent3);
+      transform:translateY(-3px);
+    }
+
+    .menu a:hover::before{
+      width:100%;
+    }
+
+    header.scrolled .menu a{
+      color:#fff;
+    }
+    header.scrolled .menu a::before{
+      background:#fff;
+    }
+
+    /* Glowing scroll indicator */
+    .scroll-indicator{
+      position:fixed;
+      top:0;
+      left:0;
+      height:4px;
+      background:linear-gradient(90deg,var(--accent1),var(--accent2),var(--accent3),var(--accent4));
+      width:0%;
+      z-index:10000;
+      box-shadow:0 0 10px rgba(0,0,0,0.3);
+      border-radius:2px;
+      animation:glow 3s linear infinite;
+      background-size:300%;
+    }
+    @keyframes glow{
+      0%{background-position:0% 50%;}
+      50%{background-position:100% 50%;}
+      100%{background-position:0% 50%;}
+    }
+
+    /* Sections */
+    section{
+      min-height:100vh;
+      padding:100px 20px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      text-align:center;
+      flex-direction:column;
+      background:#fff;
+      border-radius:20px;
+      margin:60px auto;
+      max-width:1000px;
+      box-shadow:var(--shadow);
+      transition:transform 0.5s ease, box-shadow 0.5s ease;
+    }
+    section:hover{
+      transform:scale(1.02);
+      box-shadow:0 12px 40px rgba(0,0,0,0.1);
+    }
+
+    h1{
+      font-size:2.5rem;
+      background:linear-gradient(90deg,var(--accent1),var(--accent3));
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+    }
+    p{
+      max-width:600px;
+      line-height:1.6;
+      color:#555;
+      margin-top:10px;
+    }
+
+    /* Section Images */
+    section img{
+      width:100%;
+      max-width:800px;
+      border-radius:15px;
+      margin-top:20px;
+      box-shadow:0 8px 25px rgba(0,0,0,0.15);
+      transition:transform 0.4s ease;
+    }
+    section img:hover{
+      transform:scale(1.05);
+    }
+
+    @media(max-width:768px){
+      nav{flex-direction:column;gap:1rem;}
+      .menu{flex-wrap:wrap;justify-content:center;}
+      section img{max-width:100%;}
+    }
+    /*Buttons*/
+    .btn{
+      margin-top:20px;
+      padding:12px 30px;
+      border:none;
+      border-radius:50px;
+      font-weight:600;
+      font-size:1rem;
+      color:#fff;
+      cursor:pointer;
+      background:linear-gradient(90deg,var(--accent1),var(--accent3));
+      box-shadow:0 5px 20px rgba(0,0,0,0.15);
+      transition:all 0.4s ease;
+    }
+    .btn:hover{
+      transform:translateY(-3px) scale(1.05);
+      box-shadow:0 10px 25px rgba(0,0,0,0.2);
+      background:linear-gradient(90deg,var(--accent2),var(--accent4));
+    }
+  </style>
+</head>
+<body>
+  <div class="scroll-indicator" id="scrollIndicator"></div>
+  <header id="header">
+    <nav>
+      <div class="logo">CreativeNav</div>
+      <div class="menu">
+        <a href="#home">Home</a>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#portfolio">Portfolio</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <section id="home">
+    <h1>Welcome to the Creative Navigation Experience</h1>
+    <p>Scroll down to see the navigation bar change style and the glowing progress bar react to your scroll.</p>
+    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1000&q=80" alt="Creative Homepage Image">
+    <button class="btn">Explore Now</button>
+  </section>
+
+  <section id="about">
+    <h1>About Us</h1>
+    <p>We design modern, elegant, and interactive web experiences that captivate users and inspire creativity.</p>
+    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=1000&q=80" alt="About Us Image">
+    <button class="btn">Learn More</button>
+  </section>
+
+  <section id="services">
+    <h1>Our Services</h1>
+    <p>From web design to app development, we craft solutions that blend aesthetics and functionality beautifully.</p>
+    <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=80" alt="Services Image">
+    <button class="btn">View Services</button>
+  </section>
+
+  <section id="portfolio">
+    <h1>Portfolio</h1>
+    <p>Explore our best works and case studies showcasing innovation, performance, and creativity.</p>
+    <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?auto=format&fit=crop&w=1000&q=80" alt="Portfolio Image">
+    <button class="btn">View Portofilo</button>
+  </section>
+
+  <section id="contact">
+    <h1>Contact</h1>
+    <p>Get in touch with us today to build something extraordinary together!</p>
+    <img src="https://images.unsplash.com/photo-1492724441997-5dc865305da7?auto=format&fit=crop&w=1000&q=80" alt="Contact Image">
+    <button class="btn">Contact Us</button>
+  </section>
+
+  <script>
+    const header=document.getElementById('header');
+    const scrollIndicator=document.getElementById('scrollIndicator');
+
+    window.addEventListener('scroll',()=>{
+      header.classList.toggle('scrolled',window.scrollY>50);
+      const scrollTop=window.scrollY;
+      const docHeight=document.body.scrollHeight-window.innerHeight;
+      const scrollPercent=(scrollTop/docHeight)*100;
+      scrollIndicator.style.width=scrollPercent+"%";
+    });
+  </script>
+</body>
+</html>
